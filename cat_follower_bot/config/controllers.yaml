@@ -1,0 +1,39 @@
+controller_manager:
+  ros__parameters:
+    # The Arduino stops the motors after 500 ms without a command.
+    update_rate: 30
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+
+    # Keep these the same as in robot_core.xacro.
+    wheel_radius: 0.0325
+    wheel_separation: 0.135
+    # Four fixed wheels slide sideways when turning, so the robot turns less
+    # than the geometry says. Tune this until a commanded 360 degrees is one
+    # real turn.
+    wheel_separation_multiplier: 1.5
+
+    # No encoders, so odometry comes from the commands.
+    open_loop: true
+    enable_odom_tf: true
+    odom_frame_id: odom
+    base_frame_id: base_link
+
+    cmd_vel_timeout: 0.5
+    publish_rate: 30.0
+
+    linear.x.max_velocity: 0.4
+    linear.x.min_velocity: -0.4
+    linear.x.max_acceleration: 1.0
+    angular.z.max_velocity: 3.0
+    angular.z.min_velocity: -3.0
+    angular.z.max_acceleration: 8.0

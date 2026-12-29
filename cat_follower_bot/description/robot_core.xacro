@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="inertial_macros.xacro"/>
+
+    <!-- In metres. The robot is 0.26 long and 0.16 wide over the wheels, so
+         wheel_separation is 0.16 - wheel_width.
+         Keep wheel_radius and wheel_separation the same in controllers.yaml. -->
+    <xacro:property name="wheel_radius" value="0.0325"/>
+    <xacro:property name="wheel_width" value="0.025"/>
+    <xacro:property name="wheel_separation" value="0.135"/> <!-- left to right, between tyre centres -->
+    <xacro:property name="wheel_base" value="0.11"/>       <!-- front to rear, between axles -->
+    <xacro:property name="chassis_length" value="0.26"/>
+    <xacro:property name="chassis_width" value="0.10"/>     <!-- between the wheels -->
+    <xacro:property name="chassis_height" value="0.05"/>    <!-- bottom plate to top plate -->
+    <xacro:property name="chassis_mass" value="0.8"/>       <!-- with batteries, Pi and power bank -->
+    <xacro:property name="wheel_mass" value="0.035"/>
+
+    <material name="white">
+        <color rgba="1 1 1 0.6"/>
+    </material>
+    <material name="yellow">
+        <color rgba="1 0.8 0 1"/>
+    </material>
+    <material name="black">
+        <color rgba="0 0 0 1"/>
+    </material>
+
+    <!-- BASE LINK: centre of the four wheels, at axle height. x points to the
+         driver and battery end, which is the front. -->
+    <link name="base_link"/>
+
+    <!-- CHASSIS -->
+    <joint name="chassis_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="chassis"/>
+    </joint>
+
+    <link name="chassis">
+        <visual>
+            <origin xyz="0 0 ${chassis_height/2}"/>
+            <geometry>
+                <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+            </geometry>
+            <material name="white"/>
+        </visual>
+        <collision>
+            <origin xyz="0 0 ${chassis_height/2}"/>
+            <geometry>
+                <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_box mass="${chassis_mass}" x="${chassis_length}" y="${chassis_width}" z="${chassis_height}">
+            <origin xyz="0 0 ${chassis_height/2}" rpy="0 0 0"/>
+        </xacro:inertial_box>
+    </link>
+
+    <!-- WHEELS. side: 1 left, -1 right. end: 1 front, -1 rear.
+         A positive velocity rolls every wheel forward. -->
+    <xacro:macro name="wheel" params="name side end mimic:=''">
+        <joint name="${name}_joint" type="continuous">
+            <parent link="base_link"/>
+            <child link="${name}"/>
+            <origin xyz="${end*wheel_base/2} ${side*wheel_separation/2} 0" rpy="${-side*pi/2} 0 0"/>
+            <axis xyz="0 0 ${side}"/>
+            <xacro:if value="${mimic != ''}">
+                <mimic joint="${mimic}"/>
+            </xacro:if>
+        </joint>
+
+        <link name="${name}">
+            <visual>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+                <material name="yellow"/>
+            </visual>
+            <collision>
+                <geometry>
+                    <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+                </geometry>
+            </collision>
+            <xacro:inertial_cylinder mass="${wheel_mass}" length="${wheel_width}" radius="${wheel_radius}">
+                <origin xyz="0 0 0" rpy="0 0 0"/>
+            </xacro:inertial_cylinder>
+        </link>
+    </xacro:macro>
+
+    <xacro:wheel name="left_wheel" side="1" end="1"/>
+    <xacro:wheel name="right_wheel" side="-1" end="1"/>
+    <xacro:wheel name="rear_left_wheel" side="1" end="-1" mimic="left_wheel_joint"/>
+    <xacro:wheel name="rear_right_wheel" side="-1" end="-1" mimic="right_wheel_joint"/>
+
+    <!-- CAMERA: update the origin once it is mounted. -->
+    <joint name="camera_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="camera_link"/>
+        <origin xyz="${chassis_length/2} 0 ${chassis_height + 0.02}"/>
+    </joint>
+
+    <link name="camera_link">
+        <visual>
+            <geometry>
+                <box size="0.02 0.06 0.03"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+    </link>
+
+    <!-- Image frame: z forward, x right, y down. -->
+    <joint name="camera_optical_joint" type="fixed">
+        <parent link="camera_link"/>
+        <child link="camera_optical_frame"/>
+        <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+
+    <link name="camera_optical_frame"/>
+
+</robot>

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- The L298N drives each side as one channel, so there is one joint per
+         side. The rear wheels follow through <mimic> in robot_core.xacro. -->
+    <ros2_control name="cat_follower" type="system">
+        <hardware>
+            <xacro:if value="$(arg use_mock_hardware)">
+                <plugin>mock_components/GenericSystem</plugin>
+                <param name="calculate_dynamics">true</param>
+            </xacro:if>
+            <xacro:unless value="$(arg use_mock_hardware)">
+                <plugin>diffdrive_arduino/DiffDriveArduinoHardware</plugin>
+                <param name="left_wheel_name">left_wheel_joint</param>
+                <param name="right_wheel_name">right_wheel_joint</param>
+                <param name="device">$(arg serial_port)</param>
+                <param name="baud_rate">115200</param>
+                <param name="timeout_ms">1000</param>
+                <!-- No encoders: the firmware estimates the counts. Keep these two the
+                     same as PID_RATE and COUNTS_PER_REV in the firmware. -->
+                <param name="loop_rate">30</param>
+                <param name="enc_counts_per_rev">6000</param>
+            </xacro:unless>
+        </hardware>
+        <xacro:macro name="wheel_interfaces" params="joint">
+            <joint name="${joint}">
+                <command_interface name="velocity"/>
+                <state_interface name="position"/>
+                <state_interface name="velocity"/>
+            </joint>
+        </xacro:macro>
+        <xacro:wheel_interfaces joint="left_wheel_joint"/>
+        <xacro:wheel_interfaces joint="right_wheel_joint"/>
+    </ros2_control>
+
+</robot>
