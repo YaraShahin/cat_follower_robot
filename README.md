@@ -63,17 +63,6 @@ A 4WD robot that follows my cat around to keep him active.
     3. `colcon build --symlink-install` 
     4. `source install/setup.bash` 
 
-### Startup (After the first installation)
-
-1. Connect the arduino with the USB cable and turn on the battery switch
-2. In each new terminal:
-    1. `cd ~/cat_follower_ws` 
-    2. `source /opt/ros/jazzy/setup.bash` 
-    3. `source install/setup.bash` 
-3. launch_robot: `ros2 launch cat_follower_bot launch_robot.launch.py` 
-<br> Without the robot: add `use_mock_hardware:=true`
-4. In a second terminal, drive it: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true`
-
 ## Raspberry pi
 
 ### Prequisites
@@ -112,6 +101,7 @@ A 4WD robot that follows my cat around to keep him active.
         sudo apt install ros-jazzy-ros2-control
         sudo apt install ros-jazzy-ros2-controllers
         sudo apt install ros-jazzy-xacro
+        sudo apt install ros-jazzy-teleop-twist-keyboard
         sudo apt install libserial-dev
         sudo apt install python3-serial
         ```
@@ -140,20 +130,22 @@ To communicate to Uno from pi:
 1. Enable port: `sudo usermod -aG dialout $USER`, then log out and in again (only once)
 2. `pyserial-miniterm -e /dev/ttyACM0 115200`
 
-## Real Robot
+## Real Robot Startup (After the first installation)
 
 IN ORDER:
 1. Put the robot on a stand so the wheels are off the ground the first time any new motor code runs.
 2. Turn on the battery switch to power up the motors (2x 18650 li-ion). Stop at about 6.6 V for the pair, there is no protection board.
 3. using USB-C cable, connect power from the power bank to Raspberry pi.
 4. Connect the arduino to the Raspberry pi (or the laptop) with the USB cable, this also powers it up.
-5. ssh into the pi
+5. ssh into the pi (skip this if the arduino is connected to the laptop)
 6. In each new terminal:
     1. `cd ~/cat_follower_ws` 
     2. `source /opt/ros/jazzy/setup.bash` 
     3. `source install/setup.bash` 
 7. launch_robot: `ros2 launch cat_follower_bot launch_robot.launch.py`
-8. On the dev machine (same network), drive it: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true`
+<br> Without the robot: add `use_mock_hardware:=true`
+<br> On the pi over ssh: add `headless:=true`, this does not open rviz
+8. In a second terminal, drive it: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true`
 
 # Project Structure
 

@@ -5,6 +5,7 @@ from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
@@ -44,6 +45,14 @@ def generate_launch_description():
         output='screen'
     )
 
+    rviz = Node(
+        package="rviz2",
+        executable="rviz2",
+        arguments=['-d', os.path.join(get_package_share_directory(package_name),'config','drive_bot.rviz')],
+        condition=UnlessCondition(LaunchConfiguration('headless')),
+        output='screen'
+    )
+
     # Launch them all!
     return LaunchDescription([
         DeclareLaunchArgument(
@@ -54,8 +63,13 @@ def generate_launch_description():
             'serial_port',
             default_value='/dev/ttyACM0',
             description='Arduino port'),
+        DeclareLaunchArgument(
+            'headless',
+            default_value='false',
+            description='Do not open rviz if true, for the pi over ssh'),
 
         rsp,
         controller_manager,
         controllers_spawner,
+        rviz,
     ])
