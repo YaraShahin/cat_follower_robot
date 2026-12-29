@@ -134,9 +134,9 @@ To communicate to Uno from pi:
 
 IN ORDER:
 1. Put the robot on a stand so the wheels are off the ground the first time any new motor code runs.
-2. Turn on the battery switch to power up the motors (2x 18650 li-ion). Stop at about 6.6 V for the pair, there is no protection board.
-3. using USB-C cable, connect power from the power bank to Raspberry pi.
-4. Connect the arduino to the Raspberry pi (or the laptop) with the USB cable, this also powers it up.
+2. using USB-C cable, connect power from the power bank to Raspberry pi.
+3. Connect the arduino to the Raspberry pi (or the laptop) with the USB cable, this also powers it up.
+4. Turn on the battery switch to power up the motors (2x 18650 li-ion). Stop at about 6.6 V for the pair, there is no protection board.
 5. ssh into the pi (skip this if the arduino is connected to the laptop)
 6. In each new terminal:
     1. `cd ~/cat_follower_ws` 
@@ -146,6 +146,13 @@ IN ORDER:
 <br> Without the robot: add `use_mock_hardware:=true`
 <br> On the pi over ssh: add `headless:=true`, this does not open rviz
 8. In a second terminal, drive it: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true`
+
+Turning off, IN ORDER:
+1. Stop the robot with `k` in the teleop terminal, then close it with `Ctrl+C`
+2. Stop launch_robot with `Ctrl+C`
+3. Turn off the battery switch
+4. Disconnect the arduino USB cable
+5. If you are using the pi: `sudo shutdown now`, wait for it to turn off, then disconnect the power bank
 
 # Project Structure
 
