@@ -11,6 +11,9 @@ This is the main package, responsible for robot motion, down to direct low-level
     - `robot_core.xacro`: hardware description of the robot chassis, wheels and camera.
     - `ros2_control`: robot motor contorl hardware plugin (real robot or mock)
     - `inertial_macros.xacro`: for the inertia of the links
+- `docs`
+    - `hardware.md`: components, dimensions and wiring
+    - `todo.md`
 - `launch`
     - `launch_robot.launch.py`: launches rsp for robot_description, controller_manager of ros2_control, diff_drive_controller of ros2_control, and joint_state_broadcaster of ros2_control.
     - `rsp.launch.py`: xacro parses urdf which robot_state_publisher uses to publish robot_description.

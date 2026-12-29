@@ -19,11 +19,8 @@ A 4WD robot that follows my cat around to keep him active.
     2. `cd cat_follower_ws` 
     3. `mkdir src` 
     4. `cd src` 
-    5. `git clone git@github.com:YaraShahin/robocup_bot.git cat_follower_bot` 
+    5. `git clone git@github.com:YaraShahin/cat_follower_robot.git cat_follower_bot` 
     <br> Note: You may need to configure github ssh key for authentication (if you haven’t done already)
-    6. `cd ./../` 
-    7. `colcon build --symlink-install` 
-    8. `source install/setup.bash` 
 2. Installing Dependancies:
     1. System Updates
         
@@ -47,11 +44,36 @@ A 4WD robot that follows my cat around to keep him active.
         sudo apt install ros-jazzy-joint-state-publisher-gui
         sudo apt install ros-jazzy-xacro
         sudo apt install ros-jazzy-teleop-twist-keyboard
+        sudo apt install ros-jazzy-rviz2
+        sudo apt install ros-jazzy-tf2-tools
         sudo apt install libserial-dev
+        sudo apt install python3-serial
+        sudo apt install arduino
         ```
 
-3. rebuild
-  
+    4. Opening Access to USB port for Arduino Communication
+        ```bash
+        sudo usermod -aG dialout $USER
+        ```
+        Note: log out and in again once for it to work
+
+3. Build
+    1. `cd ~/cat_follower_ws` 
+    2. `source /opt/ros/jazzy/setup.bash` 
+    3. `colcon build --symlink-install` 
+    4. `source install/setup.bash` 
+
+### Startup (After the first installation)
+
+1. Connect the arduino with the USB cable and turn on the battery switch
+2. In each new terminal:
+    1. `cd ~/cat_follower_ws` 
+    2. `source /opt/ros/jazzy/setup.bash` 
+    3. `source install/setup.bash` 
+3. launch_robot: `ros2 launch cat_follower_bot launch_robot.launch.py` 
+<br> Without the robot: add `use_mock_hardware:=true`
+4. In a second terminal, drive it: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true`
+
 ## Raspberry pi
 
 ### Prequisites
@@ -67,11 +89,8 @@ A 4WD robot that follows my cat around to keep him active.
     2. `cd cat_follower_ws` 
     3. `mkdir src` 
     4. `cd src` 
-    5. `git clone git@github.com:YaraShahin/robocup_bot.git cat_follower_bot` 
+    5. `git clone git@github.com:YaraShahin/cat_follower_robot.git cat_follower_bot` 
     <br> Note: You may need to configure github ssh key for authentication (if you haven’t done already)
-    6. `cd ./../` 
-    7. `colcon build --symlink-install` 
-    8. `source install/setup.bash` 
 2. Installing Dependancies:
     1. System Updates
         
@@ -99,21 +118,26 @@ A 4WD robot that follows my cat around to keep him active.
     
     4. Opening Access to USB port for Arduino Communication
         ```bash
-        sudo chmod a+rw /dev/ttyACM0
+        sudo usermod -aG dialout $USER
         ```
+        Note: log out and in again once for it to work
 
-3. rebuild
+3. Build
+    1. `cd ~/cat_follower_ws` 
+    2. `source /opt/ros/jazzy/setup.bash` 
+    3. `colcon build --symlink-install` 
+    4. `source install/setup.bash` 
 
 
 ## Arduino Uno
 
 Using arduino-ide:
 
-1. Open the directory: `/cat_follower_bot/firmware/ROSArduinoBridge/`
+1. Open the directory: `~/cat_follower_ws/src/cat_follower_bot/firmware/ROSArduinoBridge/`
 2. Flash `ROSArduinoBridge.ino` . Make sure that all the dependent `.ino`  and `.h`  files are also flashed.
 
 To communicate to Uno from pi:
-1. Enable port: `sudo chmod a+rw /dev/ttyACM0`
+1. Enable port: `sudo usermod -aG dialout $USER`, then log out and in again (only once)
 2. `pyserial-miniterm -e /dev/ttyACM0 115200`
 
 ## Real Robot
@@ -124,7 +148,12 @@ IN ORDER:
 3. using USB-C cable, connect power from the power bank to Raspberry pi.
 4. Connect the arduino to the Raspberry pi (or the laptop) with the USB cable, this also powers it up.
 5. ssh into the pi
-6. launch_robot: `ros2 launch cat_follower_bot launch_robot.launch.py`
+6. In each new terminal:
+    1. `cd ~/cat_follower_ws` 
+    2. `source /opt/ros/jazzy/setup.bash` 
+    3. `source install/setup.bash` 
+7. launch_robot: `ros2 launch cat_follower_bot launch_robot.launch.py`
+8. On the dev machine (same network), drive it: `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true`
 
 # Project Structure
 
@@ -146,7 +175,7 @@ Note: for any dynamic joints, a joint_state_publisher must be running for tf to 
     - Event logs: `journalctl -fe`
     - To see if pi is undervoltaged: `vcgencmd get_throttled` where 0x0 means good.
 - To ssh into raspberry pi:
-    1. run `ifconfig`  to get your own ip-address
+    1. `sudo apt install net-tools` and run `ifconfig`  to get your own ip-address
     2. `sudo apt-get install nmap` 
     3. `nmap -sP 192.168.85.*`  to scan ip-address like yours on the same network
     4. try them one by one (excpet yours) till you get the pi
@@ -158,7 +187,7 @@ Note: for any dynamic joints, a joint_state_publisher must be running for tf to 
     sudo apt upgrade
     ```
     
-- To enable a serial port (such as when connecting to arduino): `sudo chmod a+rw /dev/ttyACM0`
+- To enable a serial port (such as when connecting to arduino): `sudo usermod -aG dialout $USER`, then log out and in again
 - To get command history: `history`
 
 # Common Troubleshooting
